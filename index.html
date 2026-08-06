@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proforest Finance Handbook</title>
+<!-- ═══════════════════════════════════════════════════════════════════════
+     ACCESS MODEL — fully decentralized, no central owner, no email needed
+     Each region (GROUP, PFSEA, PFEUR, PFAFR, PFLAN, PFLAS) manages its own
+     login AND its own password recovery — entirely by itself, in the
+     browser, with no other person involved. No account works for more
+     than one region — not even PFSEA's, which is an ordinary region
+     account like any other, just happening to use accountsmy@proforest.net.
+
+     FIRST-TIME SETUP: opening "✎ Edit handbook" on a region with no login
+     yet shows a one-time "Set up editing for this region" form — whoever
+     gets there first chooses that region's email, password, AND a
+     recovery code (a memorable phrase only that team knows). Right after
+     setup, a confirmation email is automatically prepared in their own
+     email app, addressed to the email they just registered, with the
+     recovery code written in it — a personal backup record. It only
+     actually sends if they hit send in their email app (this page has no
+     server, so nothing leaves automatically).
+
+     FORGOT PASSWORD — fully self-service: the sign-in box's "Forgot
+     password?" link asks for that region's recovery code. Enter it
+     correctly and you immediately set a brand new password yourself,
+     right there — nobody else needs to be emailed, contacted, or
+     involved.
+
+     CHANGING THE PASSWORD requires the recovery code too: even while
+     logged in, the 🔑 panel won't accept a new password unless the
+     current recovery code is re-entered alongside it — a second factor,
+     so a left-open session alone isn't enough to change the password.
+
+     FORGOT THE RECOVERY CODE ITSELF: in the 🔑 panel, "Email me the
+     current code" sends it to that region's own registered email —
+     opens the person's own email app with the code already written in,
+     addressed to themselves, since this page can't send email on its
+     own (no server). This requires being logged in with the password
+     first; the recovery code and password can each help recover the
+     other, but there's no way to recover both if both are lost at once.
+
+     If a region loses BOTH its password and its recovery code, that is
+     the one case this page truly can't fix on its own — bring the file
+     to Claude and ask for help resetting that region's account directly
+     in the data.
+
+     AUDIT TRAIL: the 📋 button in the sidebar (visible to everyone, no
+     login needed) shows every edit made through this page — who set up a
+     region, added/edited/deleted an item, or changed a password/recovery
+     code, and when. It's stored in the data alongside everything else, so
+     it travels with the file and survives saves.
+
+     PLAIN-TEXT NOTE: recovery codes are stored in plain text in this
+     file (not hashed like passwords), because the whole point is that
+     they can be looked up and emailed back. Anyone who can open this
+     file in a text editor can read every region's recovery code once
+     one is set.
+
+     CURRENT PASSWORDS & RECOVERY CODES: none set yet — every region
+     (GROUP, PFSEA, PFEUR, PFAFR, PFLAN, PFLAS) is unclaimed and will
+     show the first-time "Set up editing for this region" screen. Once a
+     region's team claims it, jot the password and recovery code here in
+     plain text for quick lookup in VS Code if forgotten — keep it
+     updated whenever either changes via 🔑, or it goes stale.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<style>
+  :root{
+    /* Proforest teal palette */
+    --teal-bg:#0c6b6b;        /* sidebar — matches logo background */
+    --teal-bg-2:#0a5c5c;      /* darker teal for inputs/hover */
+    --teal-line:#1a7f7f;
+    --teal:#0f7d7a;           /* main accent */
+    --teal-deep:#0a5a58;
+    --teal-soft:#bfe0dd;
+    --teal-tint:#e8f4f3;
+    --sidebar-text:#e4f2f0;
+    --sidebar-dim:#9cc9c5;
+    --ink:#22333b;
+    --paper:#f4f8f7;
+    --card:#ffffff;
+    --line:#dfeae8;
+    --muted:#6b7d84;
+    --sidebar-w:280px;
+    --shadow-sm:0 1px 3px rgba(10,90,88,.07), 0 1px 2px rgba(10,90,88,.05);
+    --shadow-md:0 6px 18px rgba(10,90,88,.10), 0 2px 6px rgba(10,90,88,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:
+      radial-gradient(1200px 500px at 85% -10%, var(--teal-tint) 0%, transparent 60%),
+      var(--paper);
+    color:var(--ink);line-height:1.6;
+  }
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{
+    position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+    background:linear-gradient(180deg, var(--teal-bg) 0%, #0a5f5f 70%, #095656 100%);
+    color:var(--sidebar-text);
+    padding:26px 18px 24px;overflow-y:auto;
+    box-shadow:2px 0 14px rgba(9,86,86,.22);
+  }
+  .sidebar::-webkit-scrollbar{width:8px}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--teal-line);border-radius:8px}
+  .sidebar::-webkit-scrollbar-track{background:transparent}
+
+  .sb-logo{display:block;width:100%;height:auto;margin-bottom:14px}
+  .sb-eyebrow{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--teal-soft);font-weight:700;opacity:.9}
+  .sb-title{font-family:Arial,Helvetica,sans-serif;font-size:23px;font-weight:700;color:#fff;margin-top:6px;letter-spacing:-.3px}
+  .sb-sub{font-size:12.5px;color:var(--sidebar-dim);margin-top:6px;line-height:1.5}
+
+  .sb-search{position:relative;margin-top:18px}
+  .sb-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--sidebar-dim)}
+  .sb-search input{
+    width:100%;padding:11px 12px 11px 34px;
+    background:rgba(255,255,255,.08);border:1px solid var(--teal-line);border-radius:10px;
+    color:var(--sidebar-text);font-size:13px;font-family:inherit;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .sb-search input::placeholder{color:var(--sidebar-dim)}
+  .sb-search input:hover{background:rgba(255,255,255,.12)}
+  .sb-search input:focus{outline:none;border-color:#fff;background:rgba(255,255,255,.14)}
+
+  .sb-group{margin-top:24px}
+  .sb-group-label{
+    display:flex;align-items:center;gap:8px;
+    font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--sidebar-dim);font-weight:700;padding:0 12px;margin-bottom:8px;
+  }
+  .sb-group-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg, var(--teal-line), transparent)}
+  .sb-item{
+    display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;
+    padding:10px 12px;border-radius:9px;border:none;background:none;
+    color:var(--sidebar-text);font-size:13.5px;line-height:1.4;font-family:inherit;
+    cursor:pointer;transition:background .15s ease, transform .15s ease;
+  }
+  .sb-item:hover{background:rgba(255,255,255,.10);transform:translateX(2px)}
+  .sb-item.active{background:#fff;color:var(--teal-deep);font-weight:700;box-shadow:var(--shadow-sm)}
+  .sb-item .n{font-family:Consolas,Menlo,monospace;font-size:11.5px;color:var(--sidebar-dim);flex:none;width:20px}
+  .sb-item.active .n{color:var(--teal)}
+  .sb-item.hidden{display:none}
+  .sb-group.hidden{display:none}
+  .sb-noresult{display:none;padding:10px 12px;font-size:13px;color:var(--sidebar-dim);font-style:italic}
+
+  /* ============ MAIN CONTENT ============ */
+  .main{margin-left:var(--sidebar-w);padding:46px 52px 90px;max-width:880px}
+  .sec{margin-bottom:64px;scroll-margin-top:24px}
+  .sec-eyebrow{
+    display:inline-block;
+    font-family:Consolas,Menlo,monospace;font-size:11.5px;color:var(--teal-deep);font-weight:700;letter-spacing:.1em;
+    background:var(--teal-tint);border:1px solid var(--teal-soft);
+    padding:4px 12px;border-radius:999px;margin-bottom:10px;
+  }
+  .sec h2{font-family:Arial,Helvetica,sans-serif;font-size:28px;font-weight:700;color:var(--teal-deep);margin-top:2px;letter-spacing:-.4px}
+  .sec-rule{width:56px;height:4px;background:linear-gradient(90deg, var(--teal), var(--teal-soft));border-radius:3px;margin:14px 0 16px}
+  .sec-meta{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .sec-meta b{color:var(--teal-deep)}
+  .sec-updated{font-size:11.5px;color:var(--muted);margin:-8px 0 14px;font-style:italic}
+  .sec-updated b{color:var(--teal);font-style:normal}
+
+  .card{
+    position:relative;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 30px;margin-top:20px;box-shadow:var(--shadow-sm);
+    transition:box-shadow .25s ease, transform .25s ease;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:26px;right:26px;height:3px;
+    background:linear-gradient(90deg, var(--teal), var(--teal-soft), transparent);
+    border-radius:0 0 3px 3px;
+  }
+  .card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+  .card h3{font-size:15px;color:var(--teal-deep)}
+  .card ol{margin-left:20px;font-size:14.5px}
+  .card ol li{margin-bottom:10px;padding-left:4px}
+  .card ol li::marker{color:var(--teal);font-weight:700}
+  .note{
+    margin-top:16px;padding:13px 16px;border-radius:10px;
+    background:var(--teal-tint);color:var(--teal-deep);
+    border:1px solid var(--teal-soft);border-left:4px solid var(--teal);
+    font-size:13.5px;font-style:italic;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    margin-top:20px;
+    background:linear-gradient(180deg, var(--teal), var(--teal-deep));color:#fff;text-decoration:none;
+    font-weight:700;font-size:14px;padding:12px 22px;border-radius:10px;
+    box-shadow:0 3px 10px rgba(10,90,88,.28);
+    transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,90,88,.34);filter:brightness(1.05)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:3px solid var(--teal-soft);outline-offset:2px}
+  .btn svg{width:15px;height:15px}
+  .btn-hint{font-size:12.5px;color:var(--muted);margin-top:9px}
+
+  /* Quick lookup table */
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin-top:4px}
+  th{
+    text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--teal-deep);background:var(--teal-tint);
+    padding:11px 14px;border-bottom:2px solid var(--teal-soft);
+  }
+  th:first-child{border-radius:9px 0 0 0}
+  th:last-child{border-radius:0 9px 0 0}
+  td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .row-link{cursor:pointer;transition:background .12s ease}
+  .row-link:hover{background:var(--teal-tint)}
+  .row-link td:first-child{color:var(--teal);font-weight:700}
+
+  footer{margin-left:var(--sidebar-w);padding:0 52px 40px;font-size:12px;color:#8a9aa0;max-width:880px}
+
+  /* Mobile: sidebar becomes a top block */
+  @media (max-width:840px){
+    .sidebar{position:static;width:100%;bottom:auto}
+    .main,footer{margin-left:0;padding:32px 20px 60px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .sb-item,.btn,.card,.row-link,.sb-search input{transition:none}
+    .card:hover,.btn:hover,.sb-item:hover{transform:none}
+  }
+
+  /* ===== region switcher ===== */
+  .sb-region-label{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--sidebar-dim);margin:16px 2px 7px}
+  .sb-regions{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .sb-region{position:relative;display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:10px;
+    background:rgba(255,255,255,.06);border:1px solid var(--teal-line);color:var(--sidebar-dim);cursor:pointer;
+    font:inherit;font-size:12px;font-weight:800;letter-spacing:.5px;transition:all .18s ease;overflow:hidden}
+  .sb-region::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--rc);opacity:.55;transition:opacity .18s ease}
+  .sb-region .dot{width:9px;height:9px;border-radius:50%;background:var(--rc);box-shadow:0 0 8px var(--rc);flex:none}
+  .sb-region:hover{background:rgba(255,255,255,.16);color:#fff;transform:translateY(-1px)}
+  .sb-region.active{background:#fff;color:var(--teal-deep);border-color:#fff;box-shadow:var(--shadow-md)}
+  .sb-region.active::before{opacity:1}
+  .sb-region.active::after{content:'✓';margin-left:auto;color:var(--rc);font-weight:900;font-size:12px}
+  .sb-region-name{margin-top:8px;font-size:12px;color:var(--sidebar-dim);text-align:center;letter-spacing:.3px}
+  .sb-region-name b{color:#fff}
+  @media (prefers-reduced-motion: reduce){.sb-region{transition:none}.sb-region:hover{transform:none}}
+  .sb-region-group{grid-column:1 / -1;justify-content:center;font-size:12.5px;background:rgba(226,185,59,.14);
+    border:1px solid rgba(226,185,59,.4)}
+  .sb-region-group .dot{box-shadow:0 0 10px var(--rc)}
+  .sb-region-group.active{background:#fff}
+  .sb-region-divider{grid-column:1 / -1;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+    color:var(--sidebar-dim);opacity:.7;margin:5px 2px -1px}
+
+  /* ===== login / access modals ===== */
+  .lg-overlay{position:fixed;inset:0;background:rgba(12,60,60,.5);backdrop-filter:blur(3px);z-index:70;display:none;align-items:center;justify-content:center}
+  .lg-overlay.open{display:flex}
+  .lg-box{background:#fff;border-radius:14px;box-shadow:var(--shadow-md);width:min(410px,92vw);padding:26px 28px}
+  .lg-box h3{color:var(--teal-deep);font-size:17px;margin-bottom:4px}
+  .lg-sub{font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.55}
+  .lg-box label{display:block;font-size:11.5px;font-weight:700;color:var(--teal-deep);margin:11px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+  .lg-box input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;box-sizing:border-box}
+  .lg-box input:focus{outline:2px solid var(--teal-soft);border-color:var(--teal)}
+  .lg-err{color:#c0504d;font-size:12.5px;margin-top:9px;min-height:16px}
+  .lg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .lg-forgot{background:none;border:none;color:var(--teal);font-size:12px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+  .lg-forgot:hover{color:var(--teal-deep)}
+  .audit-item{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line)}
+  .audit-item:last-child{border-bottom:none}
+  .audit-badge{font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:20px;flex:none;margin-top:1px;white-space:nowrap}
+  .audit-badge.add{background:#e3f6ef;color:#0d7a55}
+  .audit-badge.edit{background:#e8f0fd;color:#2456b3}
+  .audit-badge.del{background:#fbeeee;color:#a33}
+  .audit-badge.acc{background:#fdf3e0;color:#a67c00}
+  .audit-text{font-size:13px;color:var(--ink);line-height:1.4}
+  .audit-text b{color:var(--teal-deep)}
+  .audit-meta{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .lg-note{font-size:11.5px;color:var(--muted);margin-top:11px;line-height:1.55;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+
+  /* ===== in-page editor ===== */
+  .sb-group.hidden{display:none}
+  .sb-edit{margin-top:18px;padding-top:14px;border-top:1px solid var(--teal-line)}
+  .sb-edit button{width:100%;background:rgba(255,255,255,.08);border:1px dashed var(--teal-line);color:var(--sidebar-dim);
+    padding:9px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;transition:all .15s ease}
+  .sb-edit button:hover{background:rgba(255,255,255,.16);color:var(--sidebar-text)}
+  .ed-overlay{position:fixed;inset:0;background:rgba(12,60,60,.45);backdrop-filter:blur(2px);z-index:50;display:none}
+  .ed-overlay.open{display:block}
+  .ed-panel{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:var(--card);z-index:51;
+    box-shadow:-12px 0 40px rgba(10,90,88,.25);display:none;flex-direction:column}
+  .ed-panel.open{display:flex}
+  .ed-head{background:var(--teal-bg);color:#fff;padding:16px 22px;display:flex;align-items:center;justify-content:space-between}
+  .ed-head h3{font-size:16px;font-weight:700}
+  .ed-head .ed-close{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+  .ed-body{flex:1;overflow-y:auto;padding:18px 22px}
+  .ed-list-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fff}
+  .ed-list-item .t{flex:1;font-size:13.5px;color:var(--ink)}
+  .ed-list-item .t b{color:var(--teal);font-family:Consolas,Menlo,monospace;font-size:12px;margin-right:8px}
+  .ed-list-item .g{font-size:11px;color:var(--muted);display:block;margin-top:1px}
+  .ed-ico{background:var(--teal-tint);border:1px solid var(--line);border-radius:6px;color:var(--teal-deep);
+    width:28px;height:28px;cursor:pointer;font-size:13px;line-height:1;flex:none}
+  .ed-ico:hover{background:var(--teal-soft)}
+  .ed-ico.danger{color:#a33;background:#fbeeee;border-color:#eedada}
+  .ed-ico.danger:hover{background:#f3dcdc}
+  .ed-add{width:100%;padding:11px;border:2px dashed var(--teal-soft);background:var(--teal-tint);color:var(--teal-deep);
+    border-radius:8px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;margin:6px 0 14px}
+  .ed-add:hover{background:var(--teal-soft)}
+  .ed-form label{display:block;font-size:12px;font-weight:700;color:var(--teal-deep);margin:13px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+  .ed-form input[type=text],.ed-form textarea,.ed-form select{width:100%;padding:8px 10px;border:1px solid var(--line);
+    border-radius:7px;font:inherit;font-size:13.5px;color:var(--ink);background:#fff}
+  .ed-form input:focus,.ed-form textarea:focus,.ed-form select:focus{outline:2px solid var(--teal-soft);border-color:var(--teal)}
+  .ed-form textarea{resize:vertical}
+  .ed-form .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .ed-actions{display:flex;gap:8px;margin-top:18px}
+  .ed-btn{padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;
+    font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .ed-btn:hover{background:var(--teal-deep)}
+  .ed-btn.ghost{background:#fff;color:var(--teal-deep)}
+  .ed-btn.ghost:hover{background:var(--teal-tint)}
+  .ed-foot{border-top:1px solid var(--line);padding:14px 22px;background:var(--paper)}
+  .ed-foot .row{display:flex;gap:8px;flex-wrap:wrap}
+  .ed-foot .note-sm{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .ed-unsaved{display:none;font-size:12px;font-weight:700;color:#a67c00;background:#fdf6e0;border:1px solid #f0e2b0;
+    border-radius:6px;padding:5px 9px;margin-bottom:9px}
+  .ed-unsaved.show{display:inline-block}
+  .ed-toast{position:fixed;bottom:22px;right:22px;z-index:60;background:var(--teal-deep);color:#fff;padding:11px 18px;
+    border-radius:9px;font-size:13.5px;box-shadow:var(--shadow-md);opacity:0;transform:translateY(8px);transition:all .25s ease;pointer-events:none}
+  .ed-toast.show{opacity:1;transform:none}
+  details.ed-adv{margin-top:13px;border:1px solid var(--line);border-radius:7px;padding:9px 11px;background:var(--paper)}
+  details.ed-adv summary{font-size:12.5px;font-weight:700;color:var(--teal-deep);cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- ==================== SIDEBAR ==================== -->
+<nav class="sidebar">
+
+  <!-- Proforest wordmark: white logotype on teal, swoosh sweeping through the baseline -->
+  <svg class="sb-logo" viewBox="0 0 320 96" role="img" aria-label="Proforest">
+    <!-- wordmark -->
+    <text x="24" y="66" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="800" letter-spacing="-3" fill="#ffffff">proforest</text>
+    <!-- swoosh: teal gap cutting through the letter bases, white line beneath -->
+    <path d="M0 82 Q 150 60 320 66" stroke="var(--teal-bg)" stroke-width="9" fill="none"></path>
+    <path d="M0 86 Q 150 64 320 70" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round"></path>
+  </svg>
+
+  <div class="sb-eyebrow">Internal Reference</div>
+  <div class="sb-title">Finance Handbook</div>
+
+  <div class="sb-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <input type="text" id="searchBox" placeholder="Search the handbook..." aria-label="Search the handbook">
+  </div>
+  <div class="sb-region-label">Region</div>
+  <div class="sb-regions" id="sbRegions"></div>
+  <div class="sb-region-name" id="sbRegionName"></div>
+
+
+  <!-- All sidebar groups are built automatically from the policy list -->
+  <div id="sbGroups"></div>
+
+  <div class="sb-noresult" id="noResult">No matching section</div>
+
+  <div class="sb-edit">
+    <button id="auditOpenBtn" type="button" style="margin-bottom:7px">📋 Audit trail</button>
+    <button id="edOpenBtn" type="button">✎ Edit handbook</button>
+  </div>
+</nav>
+
+<!-- ==================== MAIN ==================== -->
+<main class="main">
+
+  <!-- Region banner shows which region/panel is currently active -->
+  <div class="sec-eyebrow" id="lookupEyebrow" style="margin-bottom: 22px; border-left: 4px solid rgb(45, 212, 191);">00 · PFSEA — SOUTHEAST ASIA</div>
+
+  <!-- All policy sections are built automatically from the policy list -->
+  <div id="dynSections"></div>
+
+</main>
+
+<footer>Internal use only · Proforest</footer>
+
+<!-- ==================== EDITOR PANEL ==================== -->
+<div class="ed-overlay" id="edOverlay"></div>
+<aside class="ed-panel" id="edPanel" aria-label="Handbook editor">
+  <div class="ed-head">
+    <h3>Edit handbook</h3>
+    <button class="ed-close" id="edCloseBtn" aria-label="Close editor">×</button>
+  </div>
+  <div class="ed-body">
+    <span class="ed-unsaved show" id="edUnsaved">Unsaved changes — save below before closing the page</span>
+
+    <div id="edList" style="display: block;">
+      <button class="ed-add" id="edAddBtn" type="button">+ Add new policy / form / link</button>
+      <div id="edListItems"><div style="font-size:12px;color:var(--muted);margin-bottom:9px">Editing region:
+      <b style="color:var(--teal-deep)">PFSEA — Southeast Asia</b>
+      · signed in as <b>owner</b></div>
+    <div class="ed-list-item">
+      <div class="t"><b>01</b>Cash Advance<span class="g">Policy and Procedures</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(0,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(0,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(0)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(0)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>02</b>Credit Card Procedures<span class="g">Policy and Procedures</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(1,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(1,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(1)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(1)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>03</b>Emergency Cash<span class="g">Policy and Procedures</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(2,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(2,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(2)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(2)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>04</b>Staff Claim Policy<span class="g">Policy and Procedures</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(3,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(3,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(3)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(3)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>05</b>Petty Cash<span class="g">Policy and Procedures</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(4,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(4,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(4)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(4)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>06</b>Revenue Recognition Policy<span class="g">Policy and Procedures</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(5,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(5,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(5)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(5)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>09</b>Missing Receipt Declaration Form<span class="g">Forms</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(6,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(6,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(6)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(6)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>10</b>Cash Advance Form<span class="g">Forms</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(7,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(7,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(7)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(7)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>11</b>Concur Claim Submission Video<span class="g">Training</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(8,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(8,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(8)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(8)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>12</b>Concur Administrator Guide<span class="g">Admin &amp; Finance Team</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(9,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(9,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(9)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(9)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>07</b>Testing<span class="g">Policy and Procedures</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(10,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(10,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(10)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(10)">✕</button>
+    </div>
+    <div class="ed-list-item">
+      <div class="t"><b>08</b>Testing<span class="g">Policy and Procedures</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(11,-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(11,1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(11)">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(11)">✕</button>
+    </div></div>
+    </div>
+
+    <div id="edForm" style="display: none;">
+      <h4 id="edFormTitle" style="color:var(--teal-deep);font-size:15px;margin-bottom:2px">Add new item — PFSEA</h4>
+
+      <label for="fTitle">Title</label>
+      <input type="text" id="fTitle" placeholder="e.g. List of Claimable Items">
+
+      <label for="fGroup">Sidebar group</label>
+      <select id="fGroup"><option selected="">Policy and Procedures</option><option>Forms</option><option>Training</option><option>Admin &amp; Finance Team</option><option value="__new__">+ New group…</option></select>
+
+      <label for="fLink">Document link (SharePoint URL)</label>
+      <input type="text" id="fLink" placeholder="https://proforest.sharepoint.com/...">
+      <div class="hint">To replace a file: paste the new SharePoint link here — the "Read the full PDF" button updates automatically.</div>
+
+      <label for="fFileName">PDF / file name <span style="font-weight:400;text-transform:none">(optional — paste it to auto-detect the version below)</span></label>
+      <input type="text" id="fFileName" placeholder="e.g. List of Claimable Items_v2.4_15012025.pdf">
+      <div class="hint" id="fFileNameHint" style="">No version/date pattern detected — type the version manually below.</div>
+
+      <label for="fMeta">Version</label>
+      <input type="text" id="fMeta" placeholder="e.g. Version 2.4 — type freely, or use the detected version above">
+      <div class="hint">You don't need to type a date — if you leave one out, today's date is captured automatically into the version, and a "Last updated" date is stamped separately too.</div>
+
+      <div id="fPointsWrap" style="display: block;">
+        <label for="fPoints">Summary — one point per line</label>
+        <textarea id="fPoints" rows="5" placeholder="First point of the policy
+Second point of the policy"></textarea>
+      </div>
+
+      <div id="fBodyWrap" style="display: none;">
+        <details class="ed-adv">
+          <summary>Advanced — full section HTML (cards, notes, buttons)</summary>
+          <textarea id="fBody" rows="12" style="margin-top:8px;font-family:Consolas,Menlo,monospace;font-size:12px"></textarea>
+        </details>
+      </div>
+
+      <div class="ed-actions">
+        <button class="ed-btn" id="edSaveItemBtn" type="button">Apply changes</button>
+        <button class="ed-btn ghost" id="edCancelBtn" type="button">Back to list</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ed-foot">
+    <div class="row">
+      <button class="ed-btn" id="edSaveFileBtn" type="button">💾 Save to this file</button>
+      <button class="ed-btn ghost" id="edDownloadBtn" type="button">⬇ Download copy</button>
+      <button class="ed-btn ghost" id="edPassBtn" type="button" title="Access settings — editor accounts &amp; master passcode">🔑</button>
+    </div>
+    <div class="note-sm"><b>Save to this file</b> writes changes straight into this HTML file (Chrome/Edge — pick this file when asked, only the first time). VS Code and other open tabs pick it up on refresh. On other browsers, use <b>Download copy</b> and replace the old file.</div>
+  </div>
+</aside>
+<div class="ed-toast" id="edToast">Pick this HTML file in the dialog…</div>
+
+<!-- ==================== ACCESS MODALS ==================== -->
+<div class="lg-overlay" id="lgOverlay">
+  <div class="lg-box">
+    <h3>Editing is restricted</h3>
+    <p class="lg-sub" id="lgSub">Sign in with the editor account for this region.</p>
+    <label for="lgEmail">Email</label>
+    <input type="text" id="lgEmail" placeholder="you@proforest.net" autocomplete="off">
+    <label for="lgPass">Password</label>
+    <input type="password" id="lgPass" placeholder="This region's password">
+    <div class="lg-err" id="lgErr"></div>
+    <p style="font-size:11.5px;color:var(--muted);margin-top:2px">Forgot your recovery code instead? Log in normally with your password above, then use 🔑 → "Email me the current code".</p>
+    <div class="lg-actions" style="justify-content:space-between">
+      <button class="lg-forgot" id="lgForgot" type="button">Forgot password?</button>
+      <div style="display:flex;gap:8px">
+        <button class="ed-btn ghost" id="lgCancel" type="button">Cancel</button>
+        <button class="ed-btn" id="lgSubmit" type="button">Unlock</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lg-overlay" id="claimOverlay">
+  <div class="lg-box">
+    <h3>Set up editing for this region</h3>
+    <p class="lg-sub" id="claimSub">No login has been set up for this region yet — you're the first. Choose the email and password your team will use to edit it from now on.</p>
+    <label for="claimEmail">Email your team will log in with</label>
+    <input type="text" id="claimEmail" placeholder="finance.sea@proforest.net" autocomplete="off">
+    <label for="claimPass">Password</label>
+    <input type="password" id="claimPass" autocomplete="off">
+    <label for="claimRecovery">Recovery code <span style="font-weight:400;text-transform:none">(a memorable phrase only your team knows — if the password is ever forgotten, this code alone resets it, right here, no one else involved)</span></label>
+    <input type="text" id="claimRecovery" placeholder="e.g. a phrase your team will remember" autocomplete="off">
+    <div class="lg-err" id="claimErr"></div>
+    <div class="lg-actions">
+      <button class="ed-btn ghost" id="claimCancel" type="button">Cancel</button>
+      <button class="ed-btn ghost" id="claimSubmit" type="button">Set up &amp; unlock</button>
+      <button class="ed-btn" id="claimSubmitSave" type="button">💾 Set up &amp; save</button>
+    </div>
+  </div>
+</div>
+
+<div class="lg-overlay" id="resetOverlay">
+  <div class="lg-box">
+    <h3>Reset your password</h3>
+    <p class="lg-sub" id="resetSub">Enter this region's recovery code to set a brand new password yourself — no one else needs to be involved.</p>
+    <label for="resetCode">Recovery code</label>
+    <input type="text" id="resetCode" autocomplete="off">
+    <label for="resetPass">New password</label>
+    <input type="password" id="resetPass" autocomplete="off">
+    <div class="lg-err" id="resetErr"></div>
+    <div class="lg-actions">
+      <button class="ed-btn ghost" id="resetCancel" type="button">Cancel</button>
+      <button class="ed-btn" id="resetSubmit" type="button">Reset &amp; unlock</button>
+    </div>
+  </div>
+</div>
+
+<div class="lg-overlay" id="acOverlay">
+  <div class="lg-box">
+    <h3>Access settings</h3>
+    <p class="lg-sub" id="acSub"></p>
+    <label for="acPass">New password <span style="font-weight:400;text-transform:none">(leave blank to keep current)</span></label>
+    <input type="password" id="acPass" autocomplete="off">
+    <label for="acConfirmCode">Confirm with your recovery code <span style="font-weight:400;text-transform:none">(required only if changing the password above)</span></label>
+    <input type="text" id="acConfirmCode" autocomplete="off">
+    <label for="acRecovery">New recovery code <span style="font-weight:400;text-transform:none">(leave blank to keep current)</span></label>
+    <input type="text" id="acRecovery" autocomplete="off">
+    <div class="lg-err" id="acErr"></div>
+    <div class="lg-actions" style="justify-content:space-between">
+      <button class="lg-forgot" id="acEmailCode" type="button">Email me the current code</button>
+      <div style="display:flex;gap:8px">
+        <button class="ed-btn ghost" id="acCancel" type="button">Cancel</button>
+        <button class="ed-btn" id="acApply" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lg-overlay" id="auditOverlay">
+  <div class="lg-box" style="width:min(560px,92vw)">
+    <h3>Audit trail</h3>
+    <p class="lg-sub">Every edit made through this page, across all regions — visible to anyone, not just editors.</p>
+    <div style="max-height:56vh;overflow-y:auto;margin-top:6px" id="auditList"></div>
+    <div class="lg-actions" style="justify-content:flex-end;margin-top:16px">
+      <button class="ed-btn ghost" id="auditCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== ALL HANDBOOK CONTENT LIVES HERE ==================== -->
+<script id="policy-data" type="application/json">
+{
+  "auditLog": [],
+  "regions": [
+    {
+      "code": "GROUP",
+      "name": "Group Policies (All Regions)",
+      "access": {
+        "email": "",
+        "hash": "",
+        "recoveryCode": ""
+      },
+      "groups": [
+        "Group-wide Policies",
+        "Policies & Procedures"
+      ],
+      "policies": [
+        {
+          "title": "Procurement Policy",
+          "group": "Policies & Procedures",
+          "meta": "Version <b>2.4<\/b> · <b>Apr 2019<\/b>",
+          "updatedAt": 1785389995719,
+          "id": "group-procurement-policy",
+          "body": "<div class=\"card\">\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:b:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/Policy%2015%20Procurement%20Policy_V2.4_Apr%202019.pdf?d=wa2ad0d67bcb94a5e9a1bf17152afa236&csf=1&web=1&e=u9yFSi\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab for reading — Proforest sign-in required.<\/div>\n    <\/div>"
+        }
+      ]
+    },
+    {
+      "code": "PFSEA",
+      "name": "Southeast Asia",
+      "groups": [
+        "Policy and Procedures",
+        "Forms",
+        "Training",
+        "Admin & Finance Team"
+      ],
+      "policies": [
+        {
+          "id": "cash-advance",
+          "group": "Policy and Procedures",
+          "title": "Cash Advance",
+          "meta": "Version <b>1.0<\/b> · Effective <b>Dec 2025<\/b>",
+          "body": "<div class=\"card\">\n      <ol>\n        <li>Staff are eligible to request a cash advance for expenses associated with projects, programme and training related activities.<\/li>\n        <li>Ensure the cash advance is requested <strong>5 working days<\/strong> prior to your departure for smooth processing.<\/li>\n        <li>For cash advances exceeding a significant threshold, request at least <strong>10 working days<\/strong> in advance.<\/li>\n        <li>Download the PFSEA Cash Advance Form and fill in the details as requested — see <strong>Cash Advance Form (09)<\/strong> in the Forms section below.<\/li>\n        <li>Once approved, finance will process the payment on the next subsequent cycle.<\/li>\n        <li>Any surplus or unused cash advance must be returned to the company, or offset against outstanding staff claims.<\/li>\n      <\/ol>\n      <div class=\"note\">Note: Kindly ensure the finance team is copied in all conversations for efficient processing.<\/div>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:b:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA%20-%20Cash%20Advance_v1.0.pdf?csf=1&web=1&e=r0hiIx\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab for reading — Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "id": "credit-card",
+          "group": "Policy and Procedures",
+          "title": "Credit Card Procedures",
+          "meta": "Version <b>1.1<\/b> · Updated <b>12.08.2025<\/b>",
+          "body": "<div class=\"card\">\n      <ol>\n        <li>The corporate credit card should <strong>only<\/strong> be used for business-related expenses in accordance with PFSEA's Procurement Policy — never for cash advances, bank checks, traveler's checks, electronic cash transfers, or personal expenses.<\/li>\n        <li>Inappropriate use may result in withdrawal of card privileges; personal expenses may be recovered through direct salary deduction.<\/li>\n        <li>Total card limit: <strong>MYR 50,000<\/strong> for PCMY, shared among all cardholders.<\/li>\n        <li>Total card limit: <strong>IDR 100,000,000<\/strong> for PCID, shared among all cardholders.<\/li>\n        <li>The issuer bank cuts off expenditure on the 1st of the following month, and statements reach cardholders in the first week of that month.<\/li>\n        <li>Expenditure must be reconciled and submitted with original receipts to FinOps within <strong>5 business days<\/strong> of the statement date.<\/li>\n        <li>If expenses are not reconciled within a month of the statement date (without a plausible explanation), the card may be withdrawn. Missing receipts require a missing receipt affidavit with budget holder approval.<\/li>\n        <li>Repeated non-conformance will result in withdrawal of the card.<\/li>\n        <li>Lost or stolen cards must be reported <strong>immediately<\/strong> to the local card administrator (Finance Manager) and the Regional Operations Director.<\/li>\n      <\/ol>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:b:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA%20-%20Credit%20Card%20Procedure_v.1.1_Updated_12.08.2025.pdf?csf=1&web=1&e=hUGVl8\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>"
+        },
+        {
+          "id": "emergency-cash",
+          "group": "Policy and Procedures",
+          "title": "Emergency Cash",
+          "meta": "Version <b>1.1<\/b> · Updated <b>12.08.2025<\/b> (SOP effective Aug 2025)",
+          "body": "<div class=\"card\">\n      <ol>\n        <li>Emergency Cash (EC) is only applicable for <strong>technical staff<\/strong>. All staff are required to hold EC, either using their own funds or a cash advance from the company.<\/li>\n        <li>New joiners will be briefed during the induction process and given the options.<\/li>\n        <li>The request and confirmation of receiving the EC must be done <strong>via email<\/strong> for Finance record.<\/li>\n        <li>EC requests must be given to Finance <strong>5–10 working days<\/strong> to process.<\/li>\n        <li>The amount is fixed at <strong>USD 200<\/strong>.<\/li>\n        <li>EC must be held <strong>physically in USD<\/strong> — staff holding EC in MYR/IDR must show proof they are holding it in USD.<\/li>\n        <li>EC is to be used when travelling out of the country <strong>for emergencies only<\/strong>, and staff must fill in health and safety reports upon return.<\/li>\n        <li>Upon resignation, EC must be returned as USD 200 physically, or the amount will be deducted from the final payroll.<\/li>\n        <li>Currency exchange variance related to the cash advance will be absorbed by the company.<\/li>\n      <\/ol>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:b:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA%20-%20Emergency%20Cash_v1.1_Updated_12.08.2025.pdf?csf=1&web=1&e=dcQDoP\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab for reading — Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "id": "staff-claim",
+          "group": "Policy and Procedures",
+          "title": "Staff Claim Policy",
+          "meta": "Version <b>1.1<\/b> · Updated <b>12.08.2025<\/b> (Concur Submission SOP effective Aug 2025)",
+          "body": "<div class=\"card\">\n      <h3 style=\"font-size:15px;color:var(--teal-deep);margin-bottom:10px\">Concur submission<\/h3>\n      <ol>\n        <li><strong>Purpose of expenses:<\/strong> Fixed Cost, Project, or Program.<\/li>\n        <li><strong>Code of expenses:<\/strong> Fixed Cost · Project 5200 (recoverable) / 5300 (inclusive) · Program 5400.<\/li>\n        <li><strong>Naming the claim report:<\/strong> Initial-yyyy-mm-purpose (e.g. LSR-2024-07-FC, LSR-2024-07-PCMYXXXX, LSR-2024-07-P16A).<\/li>\n        <li><strong>Claim submission:<\/strong> once per month per purpose per project/program — one fixed cost claim and one project/program claim (which can cover multiple project/program numbers) per month.<\/li>\n        <li><strong>Mobile app process:<\/strong> capture receipts → fill in required information → add relevant approver → submit for approval.<\/li>\n      <\/ol>\n    <\/div>\n\n    <div class=\"card\">\n      <h3 style=\"font-size:15px;color:var(--teal-deep);margin-bottom:10px\">Documentation &amp; receipts requirements<\/h3>\n      <ol>\n        <li>If a receipt is lost but a card transaction slip or bank receipt is available, declare the missing receipt in Concur, and send the slip to the finance team separately via Teams or email (Concur doesn't allow uploads after a Missing Receipt Declaration).<\/li>\n        <li>For foreign currency payments via card or other non-cash methods, provide a bank deduction screenshot showing the specific transaction in local currency (IDR/MYR) along with the receipt or invoice.<\/li>\n        <li>Receipts exceeding <strong>three months<\/strong> from the transaction date may be deemed forfeited.<\/li>\n        <li>Always obtain receipts as proof of payment. Where receipts aren't available (e.g. rural or remote areas), secure a handwritten bill from the vendor and sign it as a formal declaration of the expense.<\/li>\n        <li>A step-by-step Concur Expense Submission Video is available in Teams for reference.<\/li>\n      <\/ol>\n      <div class=\"note\">Approval flow: submit via Concur → first review by finance → manager review &amp; approval → final review &amp; approval by finance → processed on Sage → email notification → payment in the subsequent payment cycle.<\/div>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:b:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA%20-%20Staff%20Claim%20Policy_v1.1_Updated_12.08.2025.pdf?csf=1&web=1&e=KyWLPG\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab for reading — includes Concur screenshots and the full submission flowchart. Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "id": "petty-cash",
+          "group": "Policy and Procedures",
+          "title": "Petty Cash",
+          "meta": "Version <b>1.1<\/b> · Updated <b>12.08.2025<\/b> (effective Aug 2025)",
+          "body": "<div class=\"card\">\n      <ol>\n        <li>Petty cash amounts are capped at <strong>MYR 500 per month<\/strong> for PCMY and <strong>IDR 4,000,000<\/strong> for PCID.<\/li>\n        <li>One finance personnel is responsible for controlling and safeguarding the petty cash fund.<\/li>\n        <li>The custodian should record every petty cash transaction and ensure all receipts are provided.<\/li>\n        <li>All receipts or invoices must be <strong>endorsed by the Budget Holder<\/strong>.<\/li>\n        <li>Receipts provided must be solely for business purposes.<\/li>\n        <li>The custodian should reconcile and ensure cash in hand plus receipts agree to the balance of funds.<\/li>\n        <li>At month end, a final count and review is carried out by immediate seniors or managers for effective control of cash management.<\/li>\n        <li>In the case of a missing receipt, approval may be sought from the <strong>Regional Operations Director<\/strong> for consideration.<\/li>\n      <\/ol>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:b:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA_Petty%20Cash_v1.1_Updated_12.08.2025.pdf?csf=1&web=1&e=mGahSm\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab for reading — Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "id": "revenue-recognition",
+          "group": "Policy and Procedures",
+          "title": "Revenue Recognition Policy",
+          "meta": "2025 · Version <b>2.0<\/b> · Proforest group policy",
+          "body": "<div class=\"card\">\n      <h3 style=\"font-size:15px;color:var(--teal-deep);margin-bottom:10px\">Key principles<\/h3>\n      <ol>\n        <li><strong>Accounting standard:<\/strong> UK GAAP (Generally Accepted Accounting Practice) — FRS 102.<\/li>\n        <li><strong>Projects (clients):<\/strong> fee invoices are posted directly to the P&amp;L, unless raised explicitly for work in a future financial year (posted to the Balance Sheet). A revenue recognition reconciliation is performed annually at year-end — work delivered but not yet invoiced is accrued, while fees paid for undelivered obligations are deferred.<\/li>\n        <li><strong>Subcontracted work:<\/strong> fee income for external and Proforest group internal subcontracted work is recognised when the subcontractor invoice is received and paid.<\/li>\n        <li><strong>Grants &amp; donor funding:<\/strong> income is posted to the P&amp;L (linked to deliverables) or the Balance Sheet (upfront funding for future periods). Recognition happens on an ongoing delivery basis, at grant forecasting/request-for-funds dates, or annually at FY end — with accruals and deferrals applied the same way as projects.<\/li>\n        <li><strong>Planning &amp; tracking:<\/strong> project planning uses the Project Management Tool (PMT) with quarterly resources; work in progress (WIP) is tracked quarterly via days worked and deliverables, reviewed by delivery and strategic leads and overseen by portfolio leads.<\/li>\n        <li><strong>Transaction price:<\/strong> technical services are delivered by tiered staff (T2–T4); consultancy and non-profit fee rates are set annually (see the fee rates reference document).<\/li>\n        <li><strong>Contract modifications:<\/strong> material changes after signing require a contract addendum agreed by both parties, with the Group Operations Director informed.<\/li>\n        <li><strong>Roles:<\/strong> finance handles control, compliance and reporting; operations keeps planning tools fit for purpose; the technical team defines deliverables and timelines in SoWs or grant agreements.<\/li>\n        <li><strong>Review:<\/strong> the policy is reviewed annually and updated for changes in regulations, business practice, and auditor/funder recommendations.<\/li>\n      <\/ol>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:b:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/Proforest_Revenue%20Recognition%20Policy_2025.pdf?csf=1&web=1&e=Th4hlI\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab for reading — Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "id": "missing-receipt-form",
+          "group": "Forms",
+          "title": "Missing Receipt Declaration Form",
+          "meta": "Word document (.docx) · fill in and sign",
+          "body": "<div class=\"card\">\n      <p style=\"font-size:14.5px;margin-bottom:10px\">The form asks you to fill in:<\/p>\n      <ol>\n        <li><strong>Date of expense<\/strong><\/li>\n        <li><strong>Amount<\/strong><\/li>\n        <li><strong>City<\/strong><\/li>\n        <li><strong>Business expense remark<\/strong> — what the expense was for<\/li>\n        <li><strong>Acceptance<\/strong> — your certification that this is a valid business expense and that the receipt was lost or not provided, with your signature, name, and date<\/li>\n        <li><strong>Approval<\/strong> — to be signed and dated by the approver<\/li>\n      <\/ol>\n      <div class=\"note\">Remember: per the Staff Claim Policy, declare the missing receipt in Concur, and if you have a card transaction slip or bank receipt, send it to the finance team separately via Teams or email. Missing receipts under Petty Cash may need Regional Operations Director approval.<\/div>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:w:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA_Missing%20Receipt%20Declaration%20Form.docx?d=w0b44ee31f0304b27a23db17b6a1b5016&csf=1&web=1&e=K2JwDy\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Open the form (Word)\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab — you can fill it in Word Online or download a copy. Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "id": "cash-adv-form",
+          "group": "Forms",
+          "title": "Cash Advance Form",
+          "meta": "Excel workbook (.xlsx) · <b>2025 v1.4<\/b> · pairs with the Cash Advance policy (01)",
+          "body": "<div class=\"card\">\n      <h3 style=\"font-size:15px;color:var(--teal-deep);margin-bottom:10px\">How to fill it in<\/h3>\n      <ol>\n        <li>Start with the <strong>User Guide tab<\/strong> — when opening the file, click <strong>Enable Content<\/strong> on Excel's yellow security bar so the FX rates update automatically.<\/li>\n        <li>On the request tab, fill in requester/receiver names, travel dates, currency, date of request, project/programme number or budget code, entity (PCMY/PCID), purpose, and amount — then sign.<\/li>\n        <li>On the <strong>Costing Breakdown tab<\/strong>: enter the unit cost (Column E), number of pax (Column F), and select the expense currency from the dropdown (Column G).<\/li>\n        <li><strong>Lock the exchange rate:<\/strong> copy the real-time rate from Column I into Column J using <strong>Paste Special → Values<\/strong>. Never paste the formula itself — the rate refreshes every 60 minutes, and Column M will flag \"❌ Formula detected\" if you paste it wrongly.<\/li>\n      <\/ol>\n    <\/div>\n\n    <div class=\"card\">\n      <h3 style=\"font-size:15px;color:var(--teal-deep);margin-bottom:10px\">Key rules on the form (Notes 1–7)<\/h3>\n      <ol>\n        <li>The cost breakdown must go to finance for first review and be endorsed by the relevant Budget Holder.<\/li>\n        <li>All cash advances need approval by the <strong>Regional Operations Director<\/strong> before payment.<\/li>\n        <li>Submit to Finance at least <strong>5 working days<\/strong> before departure.<\/li>\n        <li>Staff may not hold <strong>more than 1 cash advance<\/strong> at any time — account for or return the first before requesting a second.<\/li>\n        <li>The advance is reflected in your staff account; any excess is deducted in your next expense claims, which must be submitted on time after travel.<\/li>\n        <li>An advance may be held up to <strong>3 months<\/strong> within the same calendar year, provided there is planned travel in that period.<\/li>\n        <li>Surplus or unused advances must be returned, deducted from salary, or offset against outstanding staff claims.<\/li>\n      <\/ol>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:x:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA%20-%20Cash%20Adv%20Form%202025%20v1.4.xlsx?d=w57e940426fdd45babe6c0a4525531c7e&csf=1&web=1&e=hNq7Ou\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Open the form (Excel)\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab — download a copy to fill in, since the FX rate feature needs desktop Excel with content enabled. Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "id": "concur-video",
+          "group": "Training",
+          "title": "Concur Claim Submission Video",
+          "meta": "Induction video · <b>4 Dec 2024<\/b> (.MOV)",
+          "body": "<div class=\"card\">\n\n      <!-- EMBED SLOT: if you get a SharePoint/Stream embed code\n           (open the video → ⋯ → Embed → copy the <iframe>),\n           paste the iframe here to play the video directly on this page. -->\n\n      <p style=\"font-size:14.5px\">Watch this alongside the <strong>Staff Claim Policy (04)<\/strong> — the video shows the Concur screens for capturing receipts, filling in expense details, choosing the right purpose and cost codes, adding your approver, and submitting for approval.<\/p>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:v:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA_Concur%20Claim%20Submission%20Induction_4%20Dec%202024.MOV?csf=1&web=1&e=MUcvNe\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M10 8l6 4-6 4V8z\"/><\/svg>\n        Watch the video\n      <\/a>\n      <div class=\"btn-hint\">Plays on SharePoint in a new tab — Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "id": "concur-admin",
+          "group": "Admin & Finance Team",
+          "title": "Concur Administrator Guide",
+          "meta": "Version <b>1.0<\/b> · <b>2025<\/b> · for Concur Admins and finance personnel",
+          "body": "<div class=\"card\">\n      <h3 style=\"font-size:15px;color:var(--teal-deep);margin-bottom:10px\">What the guide covers<\/h3>\n      <ol type=\"A\">\n        <li><strong>Approving claims<\/strong> — reviewing submitted claims via Processor Reports, verifying claim titles, purposes and codes (Table 1.0), receipt matching, the 3-month receipt rule, and allowance checks against the PFSEA List of Claimable Items.<\/li>\n        <li><strong>Forwarding to manager approval<\/strong> — setting the Approval Flow (Account Approval → Manager Approval → Approval of Processing) and choosing the right manager per Table 1.1 (Fixed Cost / Project / Program approvers).<\/li>\n        <li><strong>Final verification &amp; approval<\/strong> — approving claims marked \"Approved &amp; In Accounting Review\"; note no email alert is sent to the admin on manager approval, so check the portal regularly.<\/li>\n        <li><strong>Reforwarding auto-approved claims<\/strong> — re-adding the manager under Approval for Processing when a claim auto-approves after the <strong>2-week<\/strong> manager window lapses.<\/li>\n        <li><strong>Extracting data for the accounting software<\/strong> — running ADV Extract (PCMY / PCID Live Users) via Import/Extract Monitor and downloading the data.<\/li>\n        <li><strong>Granting approval access<\/strong> — adding/removing the Expense Approver role via Permission Administrator or User Administrator.<\/li>\n        <li><strong>Adding new users<\/strong> — Company Admin → Add User, field-by-field guidance (login, temporary password, employee ID, group, ledger, currency, entity).<\/li>\n        <li><strong>Deactivating a user<\/strong> — setting the account termination date on the user's profile.<\/li>\n        <li><strong>Adding project/programme/fixed cost codes<\/strong> — via Expense → List Management under the relevant entity.<\/li>\n        <li><strong>Consulting Concur Support<\/strong> — raising a case via Home → (?) → Contact Support, with topic, urgency and region; support responds within 1–2 days.<\/li>\n        <li><strong>Annexure 1<\/strong> — the full Nominal Code Listing (staff welfare, facility costs, Proforest development, office running, professional services, maintenance, and capital expenditure codes).<\/li>\n      <\/ol>\n      <div class=\"note\">Key reminders: managers must approve within <strong>2 weeks<\/strong> or the claim auto-approves · only one claim per month per Fixed Cost/project/program (different project numbers may be submitted separately) · receipts older than 3 months may be forfeited.<\/div>\n\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:b:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA%20-%20Concur%20Administrator%20Procedures_v1.0_2025.pdf?csf=1&web=1&e=M2WNF1\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab with all screenshots — Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "title": "Testing",
+          "group": "Policy and Procedures",
+          "meta": "",
+          "updatedAt": 1785391175892,
+          "id": "pfsea-testing",
+          "body": "<div class=\"card\">\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:x:/s/active/08Ops/Finance/regional/IQAu7_fHjgoCTodqhCYJy_baAdUDhQZtQd7xeloH8iVSTfM?e=z4AN2L\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab for reading — Proforest sign-in required.<\/div>\n    <\/div>"
+        },
+        {
+          "title": "Testing",
+          "group": "Policy and Procedures",
+          "meta": "xc xc",
+          "updatedAt": 1785824627245,
+          "id": "pfsea-testing-vh9p",
+          "body": "<div class=\"card\">\n      <ol>\n        <li>xccc fcdfdc<\/li>\n      <\/ol>\n      <a class=\"btn\" target=\"_blank\" rel=\"noopener\"\n         href=\"https://proforest.sharepoint.com/:b:/r/sites/PROFORESTSEA/Shared%20Documents/Policy%20and%20Procedure/FINANCE/PFSEA%20-%20Cash%20Advance_v1.0.pdf?csf=1&web=1&e=r0hiIx\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><\/svg>\n        Read the full PDF\n      <\/a>\n      <div class=\"btn-hint\">Opens on SharePoint in a new tab for reading — Proforest sign-in required.<\/div>\n    <\/div>"
+        }
+      ],
+      "access": {
+        "email": "",
+        "hash": "",
+        "recoveryCode": ""
+      }
+    },
+    {
+      "code": "PFEUR",
+      "name": "Europe",
+      "groups": [
+        "Policy and Procedures",
+        "Forms",
+        "Training",
+        "Admin & Finance Team"
+      ],
+      "policies": [],
+      "access": {
+        "email": "",
+        "hash": "",
+        "recoveryCode": ""
+      }
+    },
+    {
+      "code": "PFAFR",
+      "name": "Africa",
+      "groups": [
+        "Policy and Procedures",
+        "Forms",
+        "Training",
+        "Admin & Finance Team"
+      ],
+      "policies": [],
+      "access": {
+        "email": "",
+        "hash": "",
+        "recoveryCode": ""
+      }
+    },
+    {
+      "code": "PFLAN",
+      "name": "Latin America North",
+      "groups": [
+        "Policy and Procedures",
+        "Forms",
+        "Training",
+        "Admin & Finance Team"
+      ],
+      "policies": [],
+      "access": {
+        "email": "",
+        "hash": "",
+        "recoveryCode": ""
+      }
+    },
+    {
+      "code": "PFLAS",
+      "name": "Latin America South",
+      "groups": [
+        "Policy and Procedures",
+        "Forms",
+        "Training",
+        "Admin & Finance Team"
+      ],
+      "policies": [],
+      "access": {
+        "email": "",
+        "hash": "",
+        "recoveryCode": ""
+      }
+    }
+  ]
+}
+</script>
+
+<script>
+
+/* ════════════════════════════════════════════════════════════════════
+   Multi-region Proforest Finance Handbook.
+   Content lives in <script id="policy-data">. Editing is protected by a
+   master passcode (owner) plus optional per-region editor accounts
+   (email + password), granted by the owner via the 🔑 button.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ---------- friendly error screen for broken data (no coding needed) ---------- */
+function showDataError(err){
+  const raw = document.getElementById('policy-data').textContent;
+  let lineInfo = '';
+  const m = String(err.message).match(/position (\d+)/);
+  if (m){
+    const line = raw.slice(0, +m[1]).split('\n').length;
+    lineInfo = `<p style="margin:10px 0"><b>Where:</b> around line <b>${line}</b> of the content list
+      (open this file in VS Code, find the <code>&lt;script id="policy-data"&gt;</code> block and count
+      ${line} lines down from it — the mistake is usually a missing comma <b>,</b> or quote <b>"</b> right there).</p>`;
+  }
+  document.body.innerHTML = `
+    <div style="max-width:640px;margin:60px auto;padding:28px 32px;font-family:system-ui,Segoe UI,sans-serif;
+      background:#fff;border:1px solid #e5b9b9;border-left:6px solid #c0504d;border-radius:10px;color:#22333b;line-height:1.6">
+      <h2 style="color:#c0504d;margin-bottom:8px">The handbook's content list has a typo</h2>
+      <p>Don't worry — <b>nothing is lost.</b> All regions' policies and links are still inside this file,
+        the page just can't read the list because of a small punctuation mistake (usually from a recent edit).</p>
+      ${lineInfo}
+      <p style="margin:10px 0"><b>Easiest fixes, in order:</b></p>
+      <ol style="padding-left:22px">
+        <li>Restore your backup copy of this file, or use SharePoint → Version history.</li>
+        <li>If you just edited it in VS Code: press <b>Ctrl+Z</b> a few times, save, refresh this page.</li>
+        <li>Or upload this file to Claude and say: <i>"the handbook shows a content list error — please fix it"</i>.</li>
+      </ol>
+      <p style="margin-top:14px;font-size:13px;color:#6b7d84">Technical detail (for whoever fixes it): ${String(err.message).replace(/</g,'&lt;')}</p>
+    </div>`;
+  throw err;
+}
+let DATA;
+try { DATA = JSON.parse(document.getElementById('policy-data').textContent); }
+catch(err){ showDataError(err); }
+
+let regionIdx = Math.max(0, DATA.regions.findIndex(r => r.code === 'PFSEA'));
+let POLICIES = DATA.regions[regionIdx].policies;
+let GROUPS   = DATA.regions[regionIdx].groups;
+let dirty = false;
+
+const REGION_COLORS = { GROUP:'#e2b93b', PFSEA:'#2dd4bf', PFEUR:'#60a5fa', PFAFR:'#fbbf24', PFLAN:'#f472b6', PFLAS:'#a78bfa' };
+const regColor = code => REGION_COLORS[code] || '#2dd4bf';
+
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hashCode = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(16); };
+
+/* ---------- audit trail — logs every edit, visible to anyone, no login required to view ---------- */
+function logAudit(regionCode, who, action, detail){
+  DATA.auditLog = DATA.auditLog || [];
+  DATA.auditLog.unshift({ ts: Date.now(), region: regionCode, who: who || '(unknown)', action, detail: detail || '' });
+  if (DATA.auditLog.length > 300) DATA.auditLog.length = 300;
+}
+const fmtAuditDate = ts => new Date(ts).toLocaleString(undefined, {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+function renderAudit(){
+  const log = DATA.auditLog || [];
+  const badgeClass = a => a.startsWith('added') ? 'add' : a.startsWith('deleted') ? 'del' : (a.includes('password') || a.includes('recovery') || a.includes('set up')) ? 'acc' : 'edit';
+  document.getElementById('auditList').innerHTML = log.length ? log.map(e => `
+    <div class="audit-item">
+      <span class="audit-badge ${badgeClass(e.action)}">${esc(e.action)}</span>
+      <div>
+        <div class="audit-text">${e.detail ? `<b>${esc(e.detail)}</b> — ` : ''}${esc(e.region)}</div>
+        <div class="audit-meta">${esc(e.who)} · ${fmtAuditDate(e.ts)}</div>
+      </div>
+    </div>`).join('') : `<div style="padding:16px 4px;color:var(--muted);font-size:13px">No edits have been made yet.</div>`;
+}
+document.getElementById('auditOpenBtn').onclick = () => { renderAudit(); document.getElementById('auditOverlay').classList.add('open'); };
+document.getElementById('auditCloseBtn').onclick = () => document.getElementById('auditOverlay').classList.remove('open');
+
+/* Numbers run sequentially within each sidebar group's display order (Policy and
+   Procedures 01, 02, 03... then Forms continues, etc.) rather than raw storage
+   order, so a new item added to a group always lands next in that group's count. */
+function computeNumbering(groups, policies){
+  const order = [...groups];
+  policies.forEach(p => { if (!order.includes(p.group)) order.push(p.group); });
+  const numOf = new Map();
+  let counter = 1;
+  order.forEach(g => {
+    policies.filter(p => p.group === g).forEach(p => {
+      numOf.set(p.id, String(counter).padStart(2,'0'));
+      counter++;
+    });
+  });
+  return numOf;
+}
+
+/* ---------- region switcher ---------- */
+function renderRegions(){
+  const reg = DATA.regions[regionIdx];
+  const group = DATA.regions.filter(r => r.code === 'GROUP');
+  const rest  = DATA.regions.map((r,i)=>({r,i})).filter(x => x.r.code !== 'GROUP');
+  const pill = (r,i) => `<button class="sb-region ${r.code==='GROUP'?'sb-region-group':''} ${i===regionIdx?'active':''}"
+      data-ri="${i}" style="--rc:${regColor(r.code)}" title="${esc(r.name)}">
+       <span class="dot"></span>${esc(r.code)}
+     </button>`;
+  const groupHtml = group.length ? pill(group[0], DATA.regions.indexOf(group[0])) : '';
+  const regionsHtml = rest.map(x => pill(x.r, x.i)).join('');
+  document.getElementById('sbRegions').innerHTML =
+    `${groupHtml}<div class="sb-region-divider">Regions</div>${regionsHtml}`;
+  document.getElementById('sbRegionName').innerHTML = `Viewing <b>${esc(reg.name)}</b>`;
+  document.querySelectorAll('.sb-region').forEach(b => b.onclick = () => switchRegion(+b.dataset.ri));
+}
+function switchRegion(i){
+  regionIdx = i;
+  POLICIES = DATA.regions[i].policies;
+  GROUPS   = DATA.regions[i].groups;
+  searchBox.value = '';
+  if (panel.classList.contains('open') && !scopeCovers()) closeEditor();
+  renderRegions(); renderAll();
+  if (panel.classList.contains('open')) showList();
+  document.getElementById('lookupEyebrow').scrollIntoView({block:'start'});
+}
+
+/* ---------- rendering ---------- */
+function renderAll(){
+  const reg = DATA.regions[regionIdx];
+  const eb = document.getElementById('lookupEyebrow');
+  eb.textContent = `00 · ${reg.code} — ${reg.name.toUpperCase()}`;
+  eb.style.borderLeft = `4px solid ${regColor(reg.code)}`;
+
+  // sidebar groups — numbers follow grouped display order (Policy and Procedures
+  // 01,02... continues into Forms, Training, etc.), never raw storage order
+  const numOf = computeNumbering(GROUPS, POLICIES);
+  const sb = document.getElementById('sbGroups');
+  const order = [...GROUPS];
+  POLICIES.forEach(p => { if(!order.includes(p.group)) order.push(p.group); });
+  GROUPS.length = 0; GROUPS.push(...order);
+  sb.innerHTML = order.map(g => {
+    const btns = POLICIES.filter(p => p.group === g).map(p =>
+      `<button class="sb-item" data-target="${esc(p.id)}"><span class="n">${numOf.get(p.id)}</span>${p.title}</button>`).join('\n    ');
+    return btns ? `<div class="sb-group" data-group>\n    <div class="sb-group-label">${esc(g)}</div>\n    ${btns}\n  </div>` : '';
+  }).join('\n  ');
+
+  // sections
+  document.getElementById('dynSections').innerHTML = POLICIES.length ? POLICIES.map(p => {
+    const ess = cardEssentials(p.body);
+    const eyebrow = `${numOf.get(p.id)} · ${esc(p.group).toUpperCase()}`;
+    return `
+  <section class="sec" id="${esc(p.id)}">
+    <div class="sec-eyebrow">${eyebrow}</div>
+    <h2>${p.title}</h2>
+    <div class="sec-rule"></div>
+    <div class="card">
+      ${p.meta ? `<div class="sec-meta">${p.meta}</div>` : ''}
+      ${p.updatedAt ? `<div class="sec-updated">Last updated <b>${fmtUpdated(p.updatedAt)}</b></div>` : ''}
+      ${ess.btn}
+      ${ess.hint}
+    </div>
+  </section>`;
+  }).join('\n') :
+    `<div class="card" style="color:var(--muted)">No policies added for ${esc(reg.name)} (${esc(reg.code)}) yet — click “✎ Edit handbook” to add the first one.</div>`;
+
+  bindNav();
+}
+
+/* ---------- navigation / scroll spy ---------- */
+let observer = null;
+function bindNav(){
+  const items = Array.from(document.querySelectorAll('.sb-item'));
+  const setActive = id => items.forEach(it => it.classList.toggle('active', it.dataset.target === id));
+  const goTo = id => {
+    const t = document.getElementById(id);
+    if (t){ t.scrollIntoView({behavior:'smooth', block:'start'}); setActive(id); }
+  };
+  items.forEach(it => it.onclick = () => goTo(it.dataset.target));
+  document.querySelectorAll('.row-link').forEach(r => r.onclick = () => goTo(r.dataset.target));
+
+  if (observer) observer.disconnect();
+  observer = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) setActive(e.target.id); });
+  }, { rootMargin:'-20% 0px -70% 0px' });
+  items.map(it => document.getElementById(it.dataset.target)).filter(Boolean).forEach(s => observer.observe(s));
+  setActive(POLICIES[0] ? POLICIES[0].id : '');
+}
+
+/* ---------- search ---------- */
+const searchBox = document.getElementById('searchBox');
+const noResult = document.getElementById('noResult');
+searchBox.addEventListener('input', () => {
+  const q = searchBox.value.trim().toLowerCase();
+  let any = false;
+  document.querySelectorAll('.sb-item').forEach(it => {
+    const m = it.textContent.toLowerCase().includes(q);
+    it.classList.toggle('hidden', !m);
+    if (m) any = true;
+  });
+  document.querySelectorAll('[data-group]').forEach(g =>
+    g.classList.toggle('hidden', !g.querySelector('.sb-item:not(.hidden)')));
+  noResult.style.display = any ? 'none' : 'block';
+});
+
+/* ---------- access control ---------- */
+/* unlockScope: null = locked, 'master' = owner (accountsmy@proforest.net), or a region code like 'PFSEA' */
+/* ---------- access control — fully decentralized, no central owner ----------
+   Each region owns its own login (email+password) and its own recovery
+   contact. Nobody's account works for any other region — not even
+   accountsmy@proforest.net, which is simply PFSEA's own account here,
+   the same as every other region's. */
+let unlockScope = null; // null = locked, or the region code currently unlocked
+const scopeCovers = () => unlockScope === DATA.regions[regionIdx].code;
+
+const lgOverlay = document.getElementById('lgOverlay');
+const claimOverlay = document.getElementById('claimOverlay');
+let lgCallback = null;
+
+function openLogin(cb){
+  lgCallback = cb;
+  const reg = DATA.regions[regionIdx];
+  document.getElementById('lgSub').innerHTML =
+    `Sign in with the editor account for <b>${esc(reg.code)} — ${esc(reg.name)}</b>.`;
+  document.getElementById('lgEmail').value = '';
+  document.getElementById('lgPass').value = '';
+  document.getElementById('lgErr').textContent = '';
+  lgOverlay.classList.add('open');
+  document.getElementById('lgEmail').focus();
+}
+document.getElementById('lgCancel').onclick = () => lgOverlay.classList.remove('open');
+function trySubmitLogin(){
+  const email = document.getElementById('lgEmail').value.trim().toLowerCase();
+  const pw = document.getElementById('lgPass').value;
+  const h = hashCode(pw);
+  const reg = DATA.regions[regionIdx];
+  const acc = reg.access || {};
+  if (pw && acc.hash && h === acc.hash && email && email === String(acc.email||'').trim().toLowerCase()){
+    unlockScope = reg.code;
+  } else {
+    document.getElementById('lgErr').textContent = 'Wrong email or password for this region.';
+    return;
+  }
+  lgOverlay.classList.remove('open');
+  if (lgCallback) lgCallback();
+}
+document.getElementById('lgSubmit').onclick = trySubmitLogin;
+document.getElementById('lgPass').addEventListener('keydown', e => { if (e.key === 'Enter') trySubmitLogin(); });
+
+/* ---------- claim flow: first-time setup for a region with no account yet ---------- */
+let claimCallback = null;
+function openClaim(cb){
+  claimCallback = cb;
+  const reg = DATA.regions[regionIdx];
+  document.getElementById('claimSub').innerHTML =
+    `No login has been set up for <b>${esc(reg.code)} — ${esc(reg.name)}</b> yet — you're the first. Choose the email and password your team will use to edit it from now on.`;
+  document.getElementById('claimEmail').value = '';
+  document.getElementById('claimPass').value = '';
+  document.getElementById('claimRecovery').value = '';
+  document.getElementById('claimErr').textContent = '';
+  document.getElementById('claimSubmitSave').textContent = ('showOpenFilePicker' in window) ? '💾 Set up & save' : '⬇ Set up & download';
+  claimOverlay.classList.add('open');
+  document.getElementById('claimEmail').focus();
+}
+document.getElementById('claimCancel').onclick = () => claimOverlay.classList.remove('open');
+
+function applyClaim(){
+  const reg = DATA.regions[regionIdx];
+  const email = document.getElementById('claimEmail').value.trim();
+  const pw = document.getElementById('claimPass').value;
+  const recovery = document.getElementById('claimRecovery').value.trim();
+  if (!email || !pw.trim() || !recovery){ document.getElementById('claimErr').textContent = 'Email, password, and a recovery code are all required.'; return null; }
+  reg.access = { email, hash: hashCode(pw.trim()), recoveryCode: recovery };
+  unlockScope = reg.code;
+  markDirty();
+  mailRecoveryCode(reg, true);
+  logAudit(reg.code, email, 'set up region', '');
+  return reg;
+}
+document.getElementById('claimSubmit').onclick = () => {
+  const reg = applyClaim();
+  if (!reg) return;
+  claimOverlay.classList.remove('open');
+  toast(`${reg.code} set up — click "Save to this file" later to make it permanent`);
+  if (claimCallback) claimCallback();
+};
+document.getElementById('claimSubmitSave').onclick = async () => {
+  const reg = applyClaim();
+  if (!reg) return;
+  claimOverlay.classList.remove('open');
+  if ('showOpenFilePicker' in window){ await saveToFile(); } else { downloadCopy(); }
+  if (claimCallback) claimCallback();
+};
+
+/* ---------- forgot password — self-service using the region's own recovery code, no one else involved ---------- */
+const resetOverlay = document.getElementById('resetOverlay');
+let resetCallback = null;
+document.getElementById('lgForgot').onclick = () => {
+  resetCallback = lgCallback;
+  const reg = DATA.regions[regionIdx];
+  if (!reg.access || !reg.access.recoveryCode){
+    alert(`No recovery code was set up for ${reg.code} when it was first configured, so this page can't self-reset it. Whoever manages this region needs to open the file directly and set a new password via 🔑 (or bring the file to Claude and ask for help) — then set up a recovery code for next time.`);
+    return;
+  }
+  lgOverlay.classList.remove('open');
+  document.getElementById('resetSub').textContent = `Enter the recovery code that was set up for ${reg.code} — ${reg.name} to set a brand new password yourself.`;
+  document.getElementById('resetCode').value = '';
+  document.getElementById('resetPass').value = '';
+  document.getElementById('resetErr').textContent = '';
+  resetOverlay.classList.add('open');
+  document.getElementById('resetCode').focus();
+};
+document.getElementById('resetCancel').onclick = () => resetOverlay.classList.remove('open');
+document.getElementById('resetSubmit').onclick = () => {
+  const reg = DATA.regions[regionIdx];
+  const code = document.getElementById('resetCode').value.trim();
+  const newPass = document.getElementById('resetPass').value;
+  if (!code || !newPass.trim()){ document.getElementById('resetErr').textContent = 'Enter both the recovery code and a new password.'; return; }
+  if (code !== reg.access.recoveryCode){ document.getElementById('resetErr').textContent = 'That recovery code is not correct for this region.'; return; }
+  reg.access.hash = hashCode(newPass.trim());
+  unlockScope = reg.code;
+  resetOverlay.classList.remove('open');
+  markDirty();
+  toast(`${reg.code} password reset — click "Save to this file" to make it permanent`);
+  if (resetCallback) resetCallback();
+};
+
+/* ---------- access settings (🔑) — changing the password requires re-entering the current recovery
+   code as a second factor; the current recovery code can also be emailed to the region's own address ---------- */
+const acOverlay = document.getElementById('acOverlay');
+document.getElementById('edPassBtn').onclick = () => {
+  const reg = DATA.regions[regionIdx];
+  document.getElementById('acSub').innerHTML =
+    `Signed in to <b>${esc(reg.code)} — ${esc(reg.name)}</b> as <b>${esc((reg.access && reg.access.email) || '')}</b>. Changes here only affect this region.`;
+  document.getElementById('acPass').value = '';
+  document.getElementById('acConfirmCode').value = '';
+  document.getElementById('acRecovery').value = '';
+  document.getElementById('acErr').textContent = '';
+  acOverlay.classList.add('open');
+};
+document.getElementById('acCancel').onclick = () => acOverlay.classList.remove('open');
+document.getElementById('acApply').onclick = () => {
+  const reg = DATA.regions[regionIdx];
+  const pw = document.getElementById('acPass').value;
+  const confirmCode = document.getElementById('acConfirmCode').value.trim();
+  const newRecovery = document.getElementById('acRecovery').value.trim();
+  let changed = [];
+
+  reg.access = reg.access || {email:'', hash:'', recoveryCode:''};
+
+  if (pw.trim()){
+    if (!reg.access.recoveryCode){ document.getElementById('acErr').textContent = 'Set a recovery code first (below) before you can change the password.'; return; }
+    if (confirmCode !== reg.access.recoveryCode){ document.getElementById('acErr').textContent = 'That recovery code doesn\'t match — required to confirm a password change.'; return; }
+    reg.access.hash = hashCode(pw.trim());
+    changed.push('your password');
+    logAudit(reg.code, reg.access.email, 'changed password', '');
+  }
+  if (newRecovery){ reg.access.recoveryCode = newRecovery; changed.push('recovery code'); logAudit(reg.code, reg.access.email, 'changed recovery code', ''); }
+  if (!changed.length){ document.getElementById('acErr').textContent = 'Nothing to apply — fill in at least one field.'; return; }
+
+  acOverlay.classList.remove('open');
+  markDirty();
+  toast('Updated: ' + changed.join(', ') + ' — click "Save to this file" to make it permanent');
+};
+
+/* Email the CURRENT recovery code to this region's own registered address — a personal
+   reminder/backup, not sent to anyone else. Since this page has no server, it opens the
+   person's own email app with the code already in the message; they hit send themselves.
+   Used both automatically right after first-time setup, and on demand via 🔑. */
+function mailRecoveryCode(reg, isWelcome){
+  if (!reg.access || !reg.access.recoveryCode || !reg.access.email) return false;
+  const subject = isWelcome
+    ? `Finance Handbook — ${reg.code} access set up (save your recovery code)`
+    : `Finance Handbook — ${reg.code} recovery code`;
+  const body = isWelcome
+    ? `Editing has been set up for ${reg.code} — ${reg.name}.\n\nLogin email: ${reg.access.email}\nRecovery code: ${reg.access.recoveryCode}\n\nKeep the recovery code somewhere safe — it's the only way to reset the password yourself if it's ever forgotten, with no one else involved. This email was prepared automatically when the region was set up; nothing is sent unless you hit send.`
+    : `Your recovery code for ${reg.code} — ${reg.name} is:\n\n${reg.access.recoveryCode}\n\nKeep this somewhere safe. You'll need it to reset the password if it's ever forgotten.`;
+  window.location.href = `mailto:${reg.access.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return true;
+}
+document.getElementById('acEmailCode').onclick = () => {
+  const reg = DATA.regions[regionIdx];
+  if (!reg.access || !reg.access.recoveryCode){ alert('No recovery code is set for this region yet — set one below first.'); return; }
+  if (!reg.access.email){ alert('This region has no registered email to send it to.'); return; }
+  mailRecoveryCode(reg, false);
+};
+
+/* ---------- editor panel ---------- */
+const overlay = document.getElementById('edOverlay');
+const panel = document.getElementById('edPanel');
+const listEl = document.getElementById('edList');
+const formEl = document.getElementById('edForm');
+let editingIndex = null;
+
+function openEditor(){ overlay.classList.add('open'); panel.classList.add('open'); showList(); }
+function closeEditor(){ overlay.classList.remove('open'); panel.classList.remove('open'); }
+document.getElementById('edOpenBtn').onclick = () => {
+  if (scopeCovers()) { openEditor(); return; }
+  const reg = DATA.regions[regionIdx];
+  (reg.access && reg.access.hash) ? openLogin(openEditor) : openClaim(openEditor);
+};
+document.getElementById('edCloseBtn').onclick = closeEditor;
+overlay.onclick = closeEditor;
+
+function markDirty(){ dirty = true; document.getElementById('edUnsaved').classList.add('show'); }
+function clearDirty(){ dirty = false; document.getElementById('edUnsaved').classList.remove('show'); }
+window.addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue = ''; } });
+
+function showList(){
+  editingIndex = null;
+  formEl.style.display = 'none';
+  listEl.style.display = 'block';
+  const reg = DATA.regions[regionIdx];
+  document.getElementById('edListItems').innerHTML =
+    `<div style="font-size:12px;color:var(--muted);margin-bottom:9px">Editing region:
+      <b style="color:var(--teal-deep)">${esc(reg.code)} — ${esc(reg.name)}</b>
+      · signed in as <b>${esc((reg.access && reg.access.email) || unlockScope)}</b></div>` +
+    (POLICIES.map((p,i) => {
+      const num = computeNumbering(GROUPS, POLICIES).get(p.id);
+      return `
+    <div class="ed-list-item">
+      <div class="t"><b>${num}</b>${p.title}<span class="g">${esc(p.group)}</span></div>
+      <button class="ed-ico" title="Move up" onclick="moveItem(${i},-1)">▲</button>
+      <button class="ed-ico" title="Move down" onclick="moveItem(${i},1)">▼</button>
+      <button class="ed-ico" title="Edit" onclick="editItem(${i})">✎</button>
+      <button class="ed-ico danger" title="Delete" onclick="deleteItem(${i})">✕</button>
+    </div>`;
+    }).join('') || `<div style="font-size:13px;color:var(--muted)">Nothing here yet — add the first item for this region above.</div>`);
+}
+
+window.moveItem = (i,d) => {
+  const j = i + d;
+  if (j < 0 || j >= POLICIES.length) return;
+  [POLICIES[i], POLICIES[j]] = [POLICIES[j], POLICIES[i]];
+  markDirty(); renderAll(); showList();
+};
+
+window.deleteItem = i => {
+  const reg = DATA.regions[regionIdx];
+  const title = POLICIES[i].title;
+  if (!confirm(`Delete "${title}" from ${reg.code}?`)) return;
+  POLICIES.splice(i,1);
+  logAudit(reg.code, (reg.access && reg.access.email) || unlockScope, 'deleted item', title);
+  markDirty(); renderAll(); showList();
+};
+
+function fillGroupOptions(sel){
+  const el = document.getElementById('fGroup');
+  el.innerHTML = GROUPS.map(g => `<option ${g===sel?'selected':''}>${esc(g)}</option>`).join('') +
+    `<option value="__new__">+ New group…</option>`;
+}
+document.addEventListener('change', e => {
+  if (e.target.id === 'fGroup' && e.target.value === '__new__'){
+    const g = prompt('Name of the new sidebar group:');
+    if (g && g.trim()){ GROUPS.push(g.trim()); fillGroupOptions(g.trim()); }
+    else fillGroupOptions(GROUPS[0]);
+  }
+});
+
+const linkFromBody = body => (body.match(/<a class="btn"[^>]*href="([^"]*)"/) || [,''])[1];
+const bodyWithLink = (body, url) => body.replace(/(<a class="btn"[^>]*href=")[^"]*(")/, `$1${url}$2`);
+function cardEssentials(body){
+  const btnMatches = [...body.matchAll(/<a class="btn"[\s\S]*?<\/a>/g)];
+  const hintMatches = [...body.matchAll(/<div class="btn-hint">[\s\S]*?<\/div>/g)];
+  return {
+    btn: btnMatches.length ? btnMatches[btnMatches.length - 1][0] : '',
+    hint: hintMatches.length ? hintMatches[hintMatches.length - 1][0] : '',
+  };
+}
+
+/* ---------- detect a version/date from a pasted file name (or the SharePoint link, which often embeds the real file name) ---------- */
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dateFromText(text){
+  if (!text) return null;
+  const t = decodeURIComponent(text);
+  let m = t.match(/(\d{1,2})[._\s-]?(\d{2})[._\s-]?(\d{4})\b/); // DDMMYYYY / DD.MM.YYYY
+  if (m) return `${m[1].padStart(2,'0')}.${m[2]}.${m[3]}`;
+  m = t.match(/\b(\d{4})[._-](\d{2})[._-](\d{2})\b/); // YYYYMMDD / YYYY-MM-DD
+  if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+  m = t.match(new RegExp(String.raw`(?:^|[^A-Za-z])(${MONTHS.join('|')})[a-z]*\.?\s?(\d{4})`, 'i')); // "Apr 2019" (also matches "_Apr_2019")
+  if (m) return `${m[1][0].toUpperCase()}${m[1].slice(1,3).toLowerCase()} ${m[2]}`;
+  return null;
+}
+function detectFromFileName(name){
+  if (!name) return null;
+  const vMatch = name.match(/v(?:ersion)?[\s_.-]?(\d+(?:\.\d+)?)/i);
+  const date = dateFromText(name);
+  let ver = vMatch ? `Version <b>${vMatch[1]}</b>` : '';
+  if (date) ver += (ver ? ' · ' : '') + `<b>${date}</b>`;
+  return ver || null;
+}
+document.getElementById('fFileName').addEventListener('input', () => {
+  const name = document.getElementById('fFileName').value.trim();
+  const detected = detectFromFileName(name);
+  const hint = document.getElementById('fFileNameHint');
+  if (detected){
+    hint.style.display = '';
+    hint.innerHTML = `Detected: <b>${detected.replace(/<\/?b>/g,'')}</b> — <a href="#" id="fUseDetected" style="color:var(--teal-deep);font-weight:700">use this as the version</a>`;
+    document.getElementById('fUseDetected').onclick = e => { e.preventDefault(); document.getElementById('fMeta').value = detected; };
+  } else {
+    hint.style.display = name ? '' : 'none';
+    if (name) hint.textContent = 'No version/date pattern detected — type the version manually below.';
+  }
+});
+
+const fmtUpdated = ts => ts ? new Date(ts).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}) : '';
+
+window.editItem = i => {
+  editingIndex = i;
+  const p = POLICIES[i];
+  listEl.style.display = 'none';
+  formEl.style.display = 'block';
+  document.getElementById('edFormTitle').textContent = 'Edit: ' + p.title.replace(/<[^>]*>/g,'');
+  document.getElementById('fTitle').value = p.title;
+  fillGroupOptions(p.group);
+  document.getElementById('fMeta').value = p.meta;
+  document.getElementById('fFileName').value = '';
+  document.getElementById('fFileNameHint').style.display = 'none';
+  document.getElementById('fLink').value = linkFromBody(p.body);
+  document.getElementById('fBody').value = p.body;
+  document.getElementById('fPointsWrap').style.display = 'none';
+  document.getElementById('fBodyWrap').style.display = 'block';
+};
+
+document.getElementById('edAddBtn').onclick = () => {
+  editingIndex = -1;
+  listEl.style.display = 'none';
+  formEl.style.display = 'block';
+  document.getElementById('edFormTitle').textContent = 'Add new item — ' + DATA.regions[regionIdx].code;
+  ['fTitle','fMeta','fFileName','fLink','fBody','fPoints'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fFileNameHint').style.display = 'none';
+  fillGroupOptions(GROUPS[0]);
+  document.getElementById('fPointsWrap').style.display = 'block';
+  document.getElementById('fBodyWrap').style.display = 'none';
+};
+
+document.getElementById('edCancelBtn').onclick = showList;
+
+/* If the typed/detected Version text has no date in it, capture the date
+   mentioned in the PDF file name (or the SharePoint link, which usually
+   embeds the real file name) — never today's date, and never invented. */
+function withCapturedDate(metaText, fileName, link){
+  if (!metaText) return metaText;
+  const hasDate = /(19|20)\d{2}/.test(metaText) || new RegExp(String.raw`(?:^|[^A-Za-z])(${MONTHS.join('|')})`, 'i').test(metaText);
+  if (hasDate) return metaText;
+  const date = dateFromText(fileName) || dateFromText(link);
+  return date ? `${metaText} · <b>${date}</b>` : metaText;
+}
+
+document.getElementById('edSaveItemBtn').onclick = () => {
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title){ alert('Please give the item a title.'); return; }
+  const group = document.getElementById('fGroup').value;
+  const link = document.getElementById('fLink').value.trim();
+  const vals = {
+    title, group,
+    meta: withCapturedDate(document.getElementById('fMeta').value.trim(), document.getElementById('fFileName').value.trim(), link),
+    updatedAt: Date.now(),
+  };
+
+  const reg = DATA.regions[regionIdx];
+  const who = (reg.access && reg.access.email) || unlockScope;
+  if (editingIndex === -1){
+    const points = document.getElementById('fPoints').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const ol = points.length ? `<ol>\n        ${points.map(pt => `<li>${pt}</li>`).join('\n        ')}\n      </ol>\n      ` : '';
+    const btn = link ? `<a class="btn" target="_blank" rel="noopener"\n         href="${link}">\n        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>\n        Read the full PDF\n      </a>\n      <div class="btn-hint">Opens on SharePoint in a new tab for reading — Proforest sign-in required.</div>` : '';
+    const base = title.toLowerCase().replace(/&[a-z]+;/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || ('item-' + Date.now().toString(36));
+    let id = DATA.regions[regionIdx].code.toLowerCase() + '-' + base;
+    if (POLICIES.some(p => p.id === id)) id += '-' + Date.now().toString(36).slice(-4);
+    POLICIES.push({ ...vals, id,
+      body: `<div class="card">\n      ${ol}${btn}\n    </div>` });
+    logAudit(reg.code, who, 'added item', title);
+  } else {
+    const p = POLICIES[editingIndex];
+    Object.assign(p, vals);
+    p.body = document.getElementById('fBody').value;
+    if (link) p.body = bodyWithLink(p.body, link);
+    logAudit(reg.code, who, 'edited item', title);
+  }
+  markDirty(); renderAll(); showList();
+};
+
+/* ---------- saving the file itself ---------- */
+function serializeDocument(){
+  document.getElementById('policy-data').textContent =
+    '\n' + JSON.stringify(DATA, null, 2).replace(/<\//g, '<\\/') + '\n';
+  overlay.classList.remove('open'); panel.classList.remove('open');
+  lgOverlay.classList.remove('open'); acOverlay.classList.remove('open'); claimOverlay.classList.remove('open'); resetOverlay.classList.remove('open'); document.getElementById('auditOverlay').classList.remove('open');
+  const dyn = ['sbRegions','sbRegionName','sbGroups','dynSections'].map(id => {
+    const el = document.getElementById(id); const h = el.innerHTML; el.innerHTML = ''; return [el,h];
+  });
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  dyn.forEach(([el,h]) => el.innerHTML = h);
+  return html;
+}
+
+function toast(msg){
+  const t = document.getElementById('edToast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3600);
+}
+
+let fileHandle = null;
+async function saveToFile(){
+  try{
+    if (!fileHandle){
+      toast('Pick this HTML file in the dialog…');
+      [fileHandle] = await window.showOpenFilePicker({
+        types:[{description:'HTML file', accept:{'text/html':['.html','.htm']}}]
+      });
+    }
+    const w = await fileHandle.createWritable();
+    await w.write(serializeDocument());
+    await w.close();
+    clearDirty();
+    toast('Saved ✓ — VS Code / other tabs will show it after refresh');
+  }catch(err){
+    if (err.name !== 'AbortError') alert('Could not save: ' + err.message + '\nUse "Download copy" instead.');
+  }
+}
+
+function downloadCopy(){
+  const blob = new Blob([serializeDocument()], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (location.pathname.split('/').pop() || 'proforest-finance-handbook.html');
+  a.click();
+  URL.revokeObjectURL(a.href);
+  clearDirty();
+  toast('Downloaded — replace the old file with this copy');
+}
+
+document.getElementById('edSaveFileBtn').style.display = ('showOpenFilePicker' in window) ? '' : 'none';
+document.getElementById('edSaveFileBtn').onclick = saveToFile;
+document.getElementById('edDownloadBtn').onclick = downloadCopy;
+
+/* ---------- boot ---------- */
+renderRegions();
+renderAll();
+
+</script>
+
+
+</body></html>
